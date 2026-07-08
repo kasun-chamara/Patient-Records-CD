@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background: #f7f5f0;
+  color: #1e2422;
+}
+
+* {
+  border-color: #dae0da;
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-inter);
+}
+
+::placeholder {
+  color: #9aa39a;
+}
+
+.field-input {
+  @apply w-full rounded-[10px] border border-sage-200 bg-white px-3 text-[14px] text-ink
+    placeholder:text-sage-300 outline-none transition-colors
+    focus:border-clinic-500 focus:ring-2 focus:ring-clinic-100;
+  height: clamp(38px, 4vw, 42px);
+}
+
+textarea.field-input {
+  height: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.field-label {
+  @apply mb-1.5 block text-[12px] font-medium tracking-wide text-ink/60;
+}
