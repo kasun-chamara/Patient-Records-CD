@@ -1,0 +1,22 @@
+name = "clinic-app"
+main = ".open-next/worker.js"
+compatibility_date = "2026-07-03"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clinic-db"
+database_id = "83d466de-a78a-4bc0-9583-55ac97375a7d"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+

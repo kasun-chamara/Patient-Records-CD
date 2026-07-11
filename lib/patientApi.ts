@@ -1,78 +1,54 @@
 import { Patient, PatientDraft } from "./types";
 
-// Swap this out for real fetch() calls against your REST API.
-// Every method returns a Promise so the UI layer never has to change
-// when you wire this up to a real backend.
-
-let seed: Patient[] = [
-  {
-    id: "1",
-    name: "Kamal Perera",
-    age: 34,
-    address: "12 Galle Road, Colombo 3",
-    idNo: "902345678V",
-    phone: "0771234567",
-    visit: "2026-06-12",
-    diagnosis: "Hypertension, stage 1",
-    note: "Allergic to penicillin.",
-  },
-  {
-    id: "2",
-    name: "Nadeesha Silva",
-    age: 26,
-    address: "45 Kandy Road, Kadawatha",
-    idNo: "200145612345",
-    phone: "0759876543",
-    visit: "2026-05-30",
-    diagnosis: "Seasonal allergic rhinitis",
-    note: "",
-  },
-  {
-    id: "3",
-    name: "Ruwan Fernando",
-    age: 41,
-    address: "8 Negombo Road, Wattala",
-    idNo: "851234567V",
-    phone: "0712223333",
-    visit: "2026-07-02",
-    diagnosis: "Type 2 diabetes, follow-up",
-    note: "Reschedule if fasting glucose not done.",
-  },
-];
-
-const delay = (ms = 250) => new Promise((res) => setTimeout(res, ms));
+export interface PaginatedPatients {
+  patients: Patient[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
 
 export const patientApi = {
-  async list(): Promise<Patient[]> {
-    await delay();
-    return [...seed];
+  async list(page = 1, limit = 10): Promise<PaginatedPatients> {
+    const res = await fetch(`/api/patients?page=${page}&limit=${limit}`);
+    if (!res.ok) throw new Error("Failed to fetch patients");
+    return res.json();
   },
 
-  async search(query: string): Promise<Patient[]> {
-    await delay(150);
-    const q = query.trim().toLowerCase();
-    if (!q) return [...seed];
-    return seed.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) || p.idNo.toLowerCase().includes(q)
-    );
+  async search(query: string, page = 1, limit = 10): Promise<PaginatedPatients> {
+    const q = query.trim();
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    const res = await fetch(`/api/patients?${params.toString()}`);
+    if (!res.ok) throw new Error("Failed to search patients");
+    return res.json();
   },
 
   async create(draft: PatientDraft): Promise<Patient> {
-    await delay();
-    const patient: Patient = { id: crypto.randomUUID(), ...draft };
-    seed = [patient, ...seed];
-    return patient;
+    const res = await fetch("/api/patients", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draft),
+    });
+    if (!res.ok) throw new Error("Failed to create patient");
+    const data = await res.json() as { patient: Patient };
+    return data.patient;
   },
 
   async update(id: string, draft: PatientDraft): Promise<Patient> {
-    await delay();
-    seed = seed.map((p) => (p.id === id ? { id, ...draft } : p));
+    const res = await fetch(`/api/patients/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draft),
+    });
+    if (!res.ok) throw new Error("Failed to update patient");
     return { id, ...draft };
   },
 
   async remove(id: string): Promise<void> {
-    await delay();
-    seed = seed.filter((p) => p.id !== id);
+    const res = await fetch(`/api/patients/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Failed to delete patient");
   },
 };
