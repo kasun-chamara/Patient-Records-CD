@@ -1,0 +1,2 @@
+AUTH_SECRET=replace-with-a-random-32-byte-string
+BOOTSTRAP_KEY=replace-with-another-random-string
